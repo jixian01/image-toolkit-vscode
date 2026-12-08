@@ -2,7 +2,7 @@
   "name": "image-toolkit-vscode",
   "displayName": "Image Toolkit for Markdown Preview",
   "description": "Obsidian-style image viewer for VS Code's built-in Markdown preview. Click an image to pop it up, then zoom, move, rotate, flip, invert, copy, or pin it.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publisher": "local",
   "license": "MIT",
   "engines": {
@@ -18,7 +18,9 @@
     "viewer",
     "obsidian"
   ],
-  "activationEvents": [],
+  "activationEvents": [
+    "onCustomEditor:image-toolkit.imageViewer"
+  ],
   "main": "./extension.js",
   "contributes": {
     "markdown.previewScripts": [
@@ -34,48 +36,7 @@
         "displayName": "Image Toolkit Viewer",
         "selector": [
           {
-            "scheme": "file",
-            "pattern": "**/*.png"
-          },
-          {
-            "scheme": "file",
-            "pattern": "**/*.jpg"
-          },
-          {
-            "scheme": "file",
-            "pattern": "**/*.jpeg"
-          },
-          {
-            "scheme": "file",
-            "pattern": "**/*.gif"
-          },
-          {
-            "scheme": "file",
-            "pattern": "**/*.webp"
-          },
-          {
-            "scheme": "file",
-            "pattern": "**/*.bmp"
-          },
-          {
-            "scheme": "file",
-            "pattern": "**/*.svg"
-          },
-          {
-            "scheme": "file",
-            "pattern": "**/*.avif"
-          },
-          {
-            "scheme": "file",
-            "pattern": "**/*.ico"
-          },
-          {
-            "scheme": "file",
-            "pattern": "**/*.tiff"
-          },
-          {
-            "scheme": "file",
-            "pattern": "**/*.tif"
+            "filenamePattern": "*.{png,apng,jpg,jpe,jpeg,jfif,gif,webp,bmp,svg,avif,ico,tiff,tif}"
           }
         ],
         "priority": "default"
