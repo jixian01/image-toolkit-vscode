@@ -183,4 +183,42 @@ if (menu) {
 }
 
 console.log(failures === 0 ? '\nALL SMOKE TESTS PASSED' : `\n${failures} FAILURES`);
+
+/* ------------------------------------------------------------------ */
+/* standalone image-file viewer (custom editor page)                   */
+/* ------------------------------------------------------------------ */
+console.log('standalone image file viewer:');
+const dom2 = new JSDOM(
+  `<!doctype html><html><body data-itk-standalone="1">
+  <span id="image-toolkit-config" data-config='${JSON.stringify(CFG)}'></span>
+  <img id="itk-source" src="file.png" alt="file.png" style="display:none">
+  </body></html>`,
+  { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://preview.test/file.png' }
+);
+const win2 = dom2.window;
+const doc2 = win2.document;
+win2.Element.prototype.setPointerCapture = function () { };
+win2.Element.prototype.releasePointerCapture = function () { };
+win2.eval(fs.readFileSync(path.join(__dirname, '..', 'media', 'main.js'), 'utf8'));
+
+const overlay2 = doc2.querySelector('.itk-overlay');
+check(!!overlay2, 'viewer auto-opens for standalone image');
+const stage2 = overlay2 && overlay2.querySelector('img.itk-view');
+check(!!stage2 && stage2.src.endsWith('file.png'), 'standalone popup shows the file');
+check(doc2.querySelector('.itk-navbar').style.display === 'none', 'navbar hidden for single image');
+
+/* clicking the mask must NOT close (nothing to close back to) */
+overlay2.dispatchEvent(new win2.MouseEvent('click', { bubbles: true, cancelable: true }));
+check(!!doc2.querySelector('.itk-overlay'), 'click on mask does not close in standalone');
+
+/* Esc re-fits the view instead of closing */
+doc2.dispatchEvent(new win2.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+check(!!doc2.querySelector('.itk-overlay'), 'Esc does not close in standalone');
+const t2 = stage2.style.transform;
+doc2.dispatchEvent(new win2.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+check(stage2.style.transform !== t2, 'arrow keys pan in standalone');
+doc2.dispatchEvent(new win2.KeyboardEvent('keydown', { key: 'r', bubbles: true, cancelable: true }));
+check(/rotate\(-?90deg\)/.test(stage2.style.transform), 'rotate works in standalone');
+
+console.log(failures === 0 ? '\nALL SMOKE TESTS PASSED (incl. standalone)' : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);

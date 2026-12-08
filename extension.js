@@ -87,6 +87,68 @@ function extendMarkdownIt(md) {
     return md;
 }
 
+/* ------------------------------------------------------------------ */
+/* Standalone image file viewer (custom editor)                        */
+/* ------------------------------------------------------------------ */
+
+function basename(uri) {
+    return uri.path.split('/').pop() || uri.path;
+}
+
+/**
+ * Opens image files (png, jpg, gif, svg, ...) in the Image Toolkit
+ * viewer webview. The page reuses media/main.js + media/main.css: the body
+ * carries data-itk-standalone="1", which makes the viewer auto-open the
+ * single image and disables "close" behaviors (Esc re-fits instead).
+ */
+class StandaloneImageViewer {
+    constructor(context) {
+        this._context = context;
+    }
+
+    openCustomDocument(uri) {
+        return { uri, dispose() { } };
+    }
+
+    resolveCustomEditor(panel, document) {
+        const webview = panel.webview;
+        webview.options = {
+            enableScripts: true,
+            localResourceRoots: [
+                vscode.Uri.joinPath(this._context.extensionUri, 'media'),
+                vscode.Utils.dirname(document.uri)
+            ]
+        };
+
+        const js = webview.asWebviewUri(vscode.Uri.joinPath(this._context.extensionUri, 'media', 'main.js'));
+        const css = webview.asWebviewUri(vscode.Uri.joinPath(this._context.extensionUri, 'media', 'main.css'));
+        const src = webview.asWebviewUri(document.uri);
+        const name = escapeAttr(basename(document.uri));
+        const cfg = escapeAttr(JSON.stringify(getConfig()));
+
+        panel.title = basename(document.uri) + ' — Image Toolkit';
+
+        webview.html = [
+            '<!DOCTYPE html>',
+            '<html lang="en">',
+            '<head>',
+            '<meta charset="UTF-8">',
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; ' +
+            'img-src ' + webview.cspSource + ' data: blob:; ' +
+            'style-src ' + webview.cspSource + ' \'unsafe-inline\'; ' +
+            'script-src ' + webview.cspSource + ';">',
+            '<link rel="stylesheet" href="' + css + '">',
+            '</head>',
+            '<body data-itk-standalone="1">',
+            '<span id="' + CONFIG_ID + '" aria-hidden="true" style="display:none" data-config="' + cfg + '"></span>',
+            '<img id="itk-source" src="' + src + '" alt="' + name + '" style="display:none">',
+            '<script src="' + js + '"></script>',
+            '</body>',
+            '</html>'
+        ].join('\n');
+    }
+}
+
 function activate(context) {
     // Refresh open markdown previews when our settings change so the
     // config injected into the preview HTML is updated.
@@ -111,6 +173,16 @@ function activate(context) {
             vscode.commands.executeCommand('workbench.action.openSettings', CONFIG_SECTION).then(undefined, () => { });
         })
     );
+
+    /* Standalone image file viewer */
+    context.subscriptions.push(vscode.window.registerCustomEditorProvider(
+        'image-toolkit.imageViewer',
+        new StandaloneImageViewer(context),
+        {
+            supportsMultipleEditorsPerDocument: false,
+            webviewOptions: { retainContextWhenHidden: true }
+        }
+    ));
 
     // VS Code looks for extendMarkdownIt on the extension exports (and the
     // official docs pattern is to return it from activate) — support both.

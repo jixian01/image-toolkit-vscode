@@ -63,6 +63,15 @@ img.itk-image,
   padding: 8px;
 }
 
+/* ---------- standalone image-file viewer page ---------- */
+body[data-itk-standalone] {
+  margin: 0;
+  background: var(--vscode-editor-background, #1e1e1e);
+}
+body[data-itk-standalone] #itk-source {
+  display: none;
+}
+
 /* ---------- toolbar ---------- */
 .itk-toolbar {
   position: absolute;

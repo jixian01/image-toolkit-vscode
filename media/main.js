@@ -36,6 +36,12 @@
 
   var config = readConfig();
 
+  /* Standalone image-file viewer (custom editor): the page contains a single
+     image and the viewer opens automatically. Close behaviors become
+     "reset view" instead, since there is nothing to close back to. */
+  var STANDALONE = !!(document.body && document.body.hasAttribute &&
+    document.body.hasAttribute('data-itk-standalone'));
+
   function readConfig() {
     var c = Object.assign({}, DEFAULTS);
     try {
@@ -442,9 +448,9 @@
 
     /* interactions ---------------------------------------------------- */
 
-    /* click on the mask (outside image) closes */
+    /* click on the mask (outside image) closes — except in standalone mode */
     overlay.addEventListener('click', function (e) {
-      if (e.target === overlay) { closeOverlay(); }
+      if (e.target === overlay && !STANDALONE) { closeOverlay(); }
     });
 
     /* wheel: zoom anchored at the cursor */
@@ -490,7 +496,7 @@
 
     stage.addEventListener('error', function () {
       toast('Failed to load image');
-      closeOverlay();
+      if (!STANDALONE) { closeOverlay(); }
     });
 
     /* full screen chrome auto-hide */
@@ -1000,6 +1006,7 @@
       if (menu) { hideMenu(); e.preventDefault(); return; }
       if (overlay) {
         if (fsMode) { setFs(false); }
+        else if (STANDALONE) { overlayFit(); } /* no popup to close: reset view */
         else { closeOverlay(); }
         e.preventDefault();
         return;
@@ -1068,6 +1075,17 @@
       }
       if (currentIdx < 0 && currentList.length) { currentIdx = 0; }
       updateNavbar();
+    } else if (STANDALONE) {
+      maybeAutoOpen();
+    }
+  }
+
+  /** Standalone mode: open the single image as soon as it exists. */
+  function maybeAutoOpen() {
+    if (!STANDALONE || overlay) { return; }
+    var figs = scanFigures();
+    if (figs.length) {
+      openViewer(figs[0]);
     }
   }
 
@@ -1101,5 +1119,13 @@
     document.addEventListener('DOMContentLoaded', function () {
       config = readConfig();
     });
+  }
+
+  /* standalone image-file viewer: open the image immediately. The script
+     runs at the end of <body>, so the image is already parsed; retry on
+     DOMContentLoaded in case it is not. */
+  maybeAutoOpen();
+  if (STANDALONE && document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { maybeAutoOpen(); });
   }
 })();

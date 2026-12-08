@@ -1,8 +1,9 @@
 # Image Toolkit for VS Code Markdown Preview
 
-An **Obsidian-[Image Toolkit](https://github.com/obsidian-community/obsidian-image-toolkit)-style** image viewer for VS Code's **built-in Markdown preview**.
+An **Obsidian-[Image Toolkit](https://github.com/obsidian-community/obsidian-image-toolkit)-style** image viewer for VS Code.
 
-Click any image (or **mermaid diagram**) in the preview and it pops up — then zoom, move, rotate, flip, invert, copy, or pin it.
+- **In the built-in Markdown preview**: click any image (or **mermaid diagram**) and it pops up — zoom, move, rotate, flip, invert, copy, or pin it.
+- **Standalone image files**: `.png`, `.jpg`, `.gif`, `.webp`, `.bmp`, `.svg`, `.avif`, `.ico`, `.tiff` open in the same viewer (custom editor) — with all the same tools.
 
 > Mermaid support requires the [Markdown Preview Mermaid Support](https://marketplace.visualstudio.com/items?itemName=bierner.markdown-mermaid) extension. Clicking a rendered diagram pops it up; the diagram's own zoom controls are left untouched.
 
@@ -26,6 +27,15 @@ Click any image (or **mermaid diagram**) in the preview and it pops up — then 
 - Up to `image-toolkit.maxPinnedImages` (default 5) images at the same time
 - Right-click a pinned image for the **context menu** (zoom, fit, 1:1, rotate, flip, invert, copy, reload, full screen, close)
 - Drag to move; mouse wheel to zoom; Esc closes the hovered pin
+
+### Standalone image files
+
+Image files you open directly (double-click in the Explorer) open in the Image Toolkit viewer: the image is shown over a dark backdrop with the full toolbar — zoom (wheel, anchored at cursor), pan (drag / arrows), rotate, flip, invert, copy, reload, 1:1 / fit, and the same keyboard shortcuts.
+
+- `Esc` re-fits the view (there is no popup to close)
+- The gallery navbar/pin mode do not apply (single image)
+
+Prefer the built-in image viewer again? Right-click the file tab → **Reopen Editor With…** → pick the built-in preview; VS Code remembers the choice.
 
 ### Keyboard (normal mode)
 
@@ -62,6 +72,7 @@ Settings changes are applied to open previews automatically.
 
 - `extension.js` contributes a markdown-it plugin (`markdown.markdownItPlugins`) that marks images with a class and injects the current settings into the preview HTML.
 - `media/main.js` + `media/main.css` are injected into the preview (`markdown.previewScripts` / `markdown.previewStyles`) and implement the viewer entirely in the webview.
+- Standalone image files are handled by a **custom editor** (`image-toolkit.imageViewer`) whose webview page reuses the exact same viewer script — the page sets `data-itk-standalone="1"` on `<body>`, which auto-opens the viewer and turns close-behaviors into view resets.
 - When settings change, the extension triggers `markdown.preview.refresh` so the preview re-renders with the new injected config.
 
 ## Try it locally
