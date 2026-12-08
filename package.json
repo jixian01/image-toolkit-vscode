@@ -2,13 +2,27 @@
   "name": "image-toolkit-vscode",
   "displayName": "Image Toolkit for Markdown Preview",
   "description": "Obsidian-style image viewer for VS Code's built-in Markdown preview. Click an image to pop it up, then zoom, move, rotate, flip, invert, copy, or pin it.",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "publisher": "local",
   "license": "MIT",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/REPLACE-WITH-YOUR-USERNAME/image-toolkit-vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/REPLACE-WITH-YOUR-USERNAME/image-toolkit-vscode/issues"
+  },
+  "homepage": "https://github.com/REPLACE-WITH-YOUR-USERNAME/image-toolkit-vscode#readme",
+  "galleryBanner": {
+    "color": "#1b2437",
+    "theme": "dark"
+  },
   "engines": {
     "vscode": "^1.74.0"
   },
   "categories": [
+    "Visualization",
     "Other"
   ],
   "keywords": [
@@ -16,7 +30,10 @@
     "image",
     "preview",
     "viewer",
-    "obsidian"
+    "zoom",
+    "rotate",
+    "obsidian",
+    "mermaid"
   ],
   "activationEvents": [
     "onCustomEditor:image-toolkit.imageViewer"

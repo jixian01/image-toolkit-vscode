@@ -1,6 +1,8 @@
 # Image Toolkit for VS Code Markdown Preview
 
-An **Obsidian-[Image Toolkit](https://github.com/obsidian-community/obsidian-image-toolkit)-style** image viewer for VS Code.
+An **[Obsidian Image Toolkit](https://github.com/obsidian-community/obsidian-image-toolkit)-style** image viewer for VS Code.
+
+![Image Toolkit viewer](docs/screenshot.png)
 
 - **In the built-in Markdown preview**: click any image (or **mermaid diagram**) and it pops up — zoom, move, rotate, flip, invert, copy, or pin it.
 - **Standalone image files**: `.png`, `.jpg`, `.gif`, `.webp`, `.bmp`, `.svg`, `.avif`, `.ico`, `.tiff` open in the same viewer (custom editor) — with all the same tools.
@@ -80,7 +82,7 @@ Settings changes are applied to open previews automatically.
 1. Open this folder in VS Code
 2. Press `F5` (Extension Development Host)
 3. Open `samples/demo.md` and press `Ctrl+Shift+V` to open the preview
-4. Click an image
+4. Click an image — or double-click `samples/img/*.png` in the Explorer
 
 ### Package
 
@@ -89,7 +91,7 @@ npm i -g @vscode/vsce
 vsce package
 ```
 
-(Change `publisher` in `package.json` to your own first.)
+See [PUBLISHING.md](PUBLISHING.md) for publishing to the VS Code Marketplace.
 
 ## Notes / limitations
 

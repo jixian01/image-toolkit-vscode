@@ -1,5 +1,7 @@
 .vscode/**
 samples/**
 test/**
+.test-userdata/**
+docs-screenshot-raw.png
+PUBLISHING.md
 .gitignore
-.test-userdata/
