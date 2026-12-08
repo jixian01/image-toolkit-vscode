@@ -391,6 +391,7 @@
 
   var overlay = null;      /* .itk-overlay                              */
   var stage = null;        /* the popup <img>                           */
+  var toolbar = null;      /* toolbar (raised above navbar by JS)       */
   var navbar = null;       /* gallery navbar                            */
   var curState = null;
   var curSrc = null;
@@ -413,6 +414,7 @@
 
     /* toolbar */
     var bar = div('itk-toolbar');
+    toolbar = bar;
     bar.appendChild(mkBtn(ICONS.zoomOut, 'Zoom out (wheel down / -)', function () { overlayZoomCenter(0.8); }));
     bar.appendChild(mkBtn(ICONS.zoomIn, 'Zoom in (wheel up / +)', function () { overlayZoomCenter(1.25); }));
     bar.appendChild(mkBtn('', 'Actual size (1:1) (0)', function () { overlayOneToOne(); }, '1:1'));
@@ -613,6 +615,10 @@
     navbar.style.setProperty('--itk-navbar-border', config.navbarBorder);
     var show = config.navbarEnabled && !fsMode && !overlayFromPin && currentList.length > 1;
     navbar.style.display = show ? 'flex' : 'none';
+    /* keep the toolbar clear of the navbar */
+    if (toolbar) {
+      toolbar.style.bottom = show ? (10 + navbar.offsetHeight + 8) + 'px' : '16px';
+    }
     if (!show) { return; }
     currentList.forEach(function (fig, i) {
       var b = document.createElement('button');
@@ -706,6 +712,7 @@
     overlay.remove();
     overlay = null;
     stage = null;
+    toolbar = null;
     navbar = null;
     curState = null;
     curSrc = null;

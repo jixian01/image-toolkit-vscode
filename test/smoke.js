@@ -72,6 +72,8 @@ let stage = overlay && overlay.querySelector('img.itk-view');
 check(!!stage, 'popup image exists');
 check(stage.src.endsWith('a.png'), 'popup shows clicked image');
 check(doc.querySelectorAll('.itk-thumb').length === 3, 'gallery navbar has 3 thumbnails (2 images + diagram)');
+const toolbarEl = overlay.querySelector('.itk-toolbar');
+check(toolbarEl.style.bottom !== '' && !isNaN(parseInt(toolbarEl.style.bottom, 10)), 'toolbar raised above navbar: bottom=' + toolbarEl.style.bottom);
 
 /* wheel zoom changes the transform */
 const before = stage.style.transform;
