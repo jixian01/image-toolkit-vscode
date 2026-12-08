@@ -96,6 +96,17 @@ function basename(uri) {
 }
 
 /**
+ * dirname of a vscode.Uri. (Not using vscode.Utils.dirname — the Utils
+ * namespace is not exposed on the vscode module in the extension host.)
+ */
+function uriDirname(uri) {
+    const path = uri.path;
+    const i = path.lastIndexOf('/');
+    if (i <= 0) { return uri.with({ path: '/' }); }
+    return uri.with({ path: path.slice(0, i) });
+}
+
+/**
  * Opens image files (png, jpg, gif, svg, ...) in the Image Toolkit
  * viewer webview. The page reuses media/main.js + media/main.css: the body
  * carries data-itk-standalone="1", which makes the viewer auto-open the
@@ -110,15 +121,16 @@ class StandaloneImageViewer {
         return { uri, dispose() { } };
     }
 
-    resolveCustomEditor(panel, document) {
-        const webview = panel.webview;
-        webview.options = {
-            enableScripts: true,
-            localResourceRoots: [
-                vscode.Uri.joinPath(this._context.extensionUri, 'media'),
-                vscode.Utils.dirname(document.uri)
-            ]
-        };
+    resolveCustomEditor(document, panel) {
+        try {
+            const webview = panel.webview;
+            webview.options = {
+                enableScripts: true,
+                localResourceRoots: [
+                    vscode.Uri.joinPath(this._context.extensionUri, 'media'),
+                    uriDirname(document.uri)
+                ]
+            };
 
         const js = webview.asWebviewUri(vscode.Uri.joinPath(this._context.extensionUri, 'media', 'main.js'));
         const css = webview.asWebviewUri(vscode.Uri.joinPath(this._context.extensionUri, 'media', 'main.css'));
@@ -128,24 +140,34 @@ class StandaloneImageViewer {
 
         panel.title = basename(document.uri) + ' — Image Toolkit';
 
-        webview.html = [
-            '<!DOCTYPE html>',
-            '<html lang="en">',
-            '<head>',
-            '<meta charset="UTF-8">',
-            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; ' +
-            'img-src ' + webview.cspSource + ' data: blob:; ' +
-            'style-src ' + webview.cspSource + ' \'unsafe-inline\'; ' +
-            'script-src ' + webview.cspSource + ';">',
-            '<link rel="stylesheet" href="' + css + '">',
-            '</head>',
-            '<body data-itk-standalone="1">',
-            '<span id="' + CONFIG_ID + '" aria-hidden="true" style="display:none" data-config="' + cfg + '"></span>',
-            '<img id="itk-source" src="' + src + '" alt="' + name + '" style="display:none">',
-            '<script src="' + js + '"></script>',
-            '</body>',
-            '</html>'
-        ].join('\n');
+            webview.html = [
+                '<!DOCTYPE html>',
+                '<html lang="en">',
+                '<head>',
+                '<meta charset="UTF-8">',
+                '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; ' +
+                'img-src ' + webview.cspSource + ' data: blob:; ' +
+                'style-src ' + webview.cspSource + ' \'unsafe-inline\'; ' +
+                'script-src ' + webview.cspSource + ';">',
+                '<link rel="stylesheet" href="' + css + '">',
+                '</head>',
+                '<body data-itk-standalone="1">',
+                '<span id="' + CONFIG_ID + '" aria-hidden="true" style="display:none" data-config="' + cfg + '"></span>',
+                '<img id="itk-source" src="' + src + '" alt="' + name + '" style="display:none">',
+                '<script src="' + js + '"></script>',
+                '</body>',
+                '</html>'
+            ].join('\n');
+        } catch (err) {
+            /* log first, then try to show a readable error in the panel */
+            console.error('Image Toolkit: resolveCustomEditor failed', err);
+            const msg = (err && err.message) ? err.message : String(err);
+            if (panel && panel.webview) {
+                panel.webview.html = '<!DOCTYPE html><html><body style="font-family:var(--vscode-font-family);' +
+                    'color:var(--vscode-errorForeground);padding:12px">Image Toolkit failed to open this image:<br>' +
+                    escapeAttr(msg) + '</body></html>';
+            }
+        }
     }
 }
 

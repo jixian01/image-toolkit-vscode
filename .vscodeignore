@@ -2,3 +2,4 @@
 samples/**
 test/**
 .gitignore
+.test-userdata/
