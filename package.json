@@ -1,0 +1,94 @@
+{
+  "name": "image-toolkit-vscode",
+  "displayName": "Image Toolkit for Markdown Preview",
+  "description": "Obsidian-style image viewer for VS Code's built-in Markdown preview. Click an image to pop it up, then zoom, move, rotate, flip, invert, copy, or pin it.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "markdown",
+    "image",
+    "preview",
+    "viewer",
+    "obsidian"
+  ],
+  "activationEvents": [],
+  "main": "./extension.js",
+  "contributes": {
+    "markdown.previewScripts": [
+      "./media/main.js"
+    ],
+    "markdown.previewStyles": [
+      "./media/main.css"
+    ],
+    "markdown.markdownItPlugins": true,
+    "commands": [
+      {
+        "command": "image-toolkit.togglePinMode",
+        "title": "Toggle Pin Image Mode",
+        "category": "Image Toolkit"
+      },
+      {
+        "command": "image-toolkit.openSettings",
+        "title": "Open Settings",
+        "category": "Image Toolkit"
+      }
+    ],
+    "configuration": {
+      "title": "Image Toolkit",
+      "properties": {
+        "image-toolkit.pinImage": {
+          "type": "boolean",
+          "default": false,
+          "description": "Pin mode: popped-up images float over the preview without a dark mask, so you can keep scrolling/reading the note while viewing them (up to 'Maximum Pinned Images' at a time). Normal mode (off) shows one image at a time over a dark mask."
+        },
+        "image-toolkit.maxPinnedImages": {
+          "type": "number",
+          "default": 5,
+          "minimum": 1,
+          "maximum": 10,
+          "description": "Maximum number of images that can be pinned at the same time in pin mode."
+        },
+        "image-toolkit.galleryNavbar.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the gallery navbar at the bottom of the popup with thumbnails of all images in the current preview, to quickly switch between them."
+        },
+        "image-toolkit.galleryNavbar.backgroundColor": {
+          "type": "string",
+          "default": "rgba(24, 24, 28, 0.78)",
+          "description": "Background color of the gallery navbar. Accepts any CSS color (hex, rgb, rgba, hsl...)."
+        },
+        "image-toolkit.galleryNavbar.selectedBorderColor": {
+          "type": "string",
+          "default": "#4da3ff",
+          "description": "Border color of the selected thumbnail in the gallery navbar. Accepts any CSS color."
+        },
+        "image-toolkit.moveKeyModifier": {
+          "type": "string",
+          "enum": [
+            "none",
+            "ctrl",
+            "alt",
+            "shift"
+          ],
+          "default": "none",
+          "description": "Modifier key(s) that must be held together with the arrow keys to move a popped-up image (normal mode). 'none' moves with plain arrow keys."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node test/smoke.js",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1"
+  }
+}
