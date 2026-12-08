@@ -2,7 +2,9 @@
 
 An **Obsidian-[Image Toolkit](https://github.com/obsidian-community/obsidian-image-toolkit)-style** image viewer for VS Code's **built-in Markdown preview**.
 
-Click any image in the preview and it pops up — then zoom, move, rotate, flip, invert, copy, or pin it.
+Click any image (or **mermaid diagram**) in the preview and it pops up — then zoom, move, rotate, flip, invert, copy, or pin it.
+
+> Mermaid support requires the [Markdown Preview Mermaid Support](https://marketplace.visualstudio.com/items?itemName=bierner.markdown-mermaid) extension. Clicking a rendered diagram pops it up; the diagram's own zoom controls are left untouched.
 
 ## Features
 
@@ -15,7 +17,7 @@ Click any image in the preview and it pops up — then zoom, move, rotate, flip,
 - **Invert colors**
 - **Copy** the image to the clipboard
 - **Full screen** preview
-- **Gallery navbar**: thumbnails of all images in the current note at the bottom — click to switch (` ,` / `.` or PageUp/PageDown)
+- **Gallery navbar**: thumbnails of all images *and mermaid diagrams* in the current note at the bottom — click to switch (` ,` / `.` or PageUp/PageDown)
 - Close with **Esc** or by clicking outside the image
 
 ### Pin mode (`image-toolkit.pinImage: true`)
@@ -80,7 +82,7 @@ vsce package
 ## Notes / limitations
 
 - Works only in the **built-in Markdown preview** (and other previews that consume the same contribution points), not in custom webviews such as Markdown Preview Enhanced.
-- *Copy image* uses the async clipboard API on a canvas; it may fail for some remote/CSP-restricted images (you'll get a toast).
+- *Copy image* uses the async clipboard API on a canvas; it may fail for some remote/CSP-restricted images (you'll get a toast). Mermaid diagrams are copied as rasterized PNG.
 - Pin mode floats images within the preview pane only (the preview is a separate pane, so you can edit the note side by side — which is even better than Obsidian's pin mode).
 
 ## License

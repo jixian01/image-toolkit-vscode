@@ -25,6 +25,7 @@ const dom = new JSDOM(
   <div id="content">
     <p><img src="a.png" alt="A"></p>
     <p><img src="b.png" alt="B"></p>
+    <p><div class="mermaid" id="d1"><svg viewBox="0 0 200 100" width="100%" style="max-width: 200px;"><g><rect width="200" height="100" fill="red"/></g></svg></div></p>
   </div>
   </body></html>`,
   { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://preview.test/note.md' }
@@ -56,6 +57,8 @@ function key(k, opts) {
 console.log('normal mode:');
 const imgs = Array.from(doc.querySelectorAll('#content img'));
 check(imgs.length === 2, 'two images in note');
+const mermaid = doc.querySelector('.mermaid');
+check(!!mermaid && !!mermaid.querySelector('svg'), 'mermaid diagram present');
 
 /* click on image should open overlay and hijack the event */
 let clicked = false;
@@ -68,7 +71,7 @@ check(!!overlay, 'overlay opened');
 let stage = overlay && overlay.querySelector('img.itk-view');
 check(!!stage, 'popup image exists');
 check(stage.src.endsWith('a.png'), 'popup shows clicked image');
-check(doc.querySelectorAll('.itk-thumb').length === 2, 'gallery navbar has 2 thumbnails');
+check(doc.querySelectorAll('.itk-thumb').length === 3, 'gallery navbar has 3 thumbnails (2 images + diagram)');
 
 /* wheel zoom changes the transform */
 const before = stage.style.transform;
@@ -102,6 +105,30 @@ overlay = doc.querySelector('.itk-overlay');
 overlay.dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true }));
 check(!doc.querySelector('.itk-overlay'), 'click on mask closes overlay');
 
+console.log('mermaid diagrams:');
+/* clicking inside the svg should pop it up as an svg figure */
+const rect = mermaid.querySelector('rect');
+click(rect);
+overlay = doc.querySelector('.itk-overlay');
+check(!!overlay, 'clicking mermaid svg opens overlay');
+stage = overlay && overlay.querySelector('img.itk-view');
+check(!!stage && stage.src.indexOf('data:image/svg+xml') === 0, 'popup shows svg data URI');
+check(stage.classList.contains('itk-svg'), 'svg stage has itk-svg class');
+check(doc.querySelectorAll('.itk-thumb').length === 3, 'gallery navbar includes the diagram (3 thumbs)');
+key('Escape');
+check(!doc.querySelector('.itk-overlay'), 'Esc closes svg overlay');
+
+/* mermaid's own zoom controls must not be hijacked */
+const controls = doc.createElement('div');
+controls.className = 'mermaid-zoom-controls';
+const zoomBtn = doc.createElement('button');
+zoomBtn.className = 'zoom-in-btn';
+zoomBtn.textContent = '+';
+controls.appendChild(zoomBtn);
+mermaid.appendChild(controls);
+click(zoomBtn);
+check(!doc.querySelector('.itk-overlay'), 'mermaid zoom-controls click is not hijacked');
+
 console.log('pin mode:');
 /* switch config to pin mode via updateContent event (config is re-read) */
 doc.getElementById('image-toolkit-config').dataset.config = JSON.stringify(Object.assign({}, CFG, { pinImage: true }));
@@ -112,7 +139,13 @@ click(imgs[1]);
 check(doc.querySelectorAll('.itk-pin').length === 2, 'two pinned images');
 check(!doc.querySelector('.itk-overlay'), 'pin mode does not open overlay');
 
-/* Esc closes the last pin */
+/* pin a mermaid diagram too */
+click(mermaid.querySelector('rect'));
+check(doc.querySelectorAll('.itk-pin').length === 3, 'mermaid diagram pinned');
+const pinEl = doc.querySelectorAll('.itk-pin')[2];
+check(pinEl.querySelector('img.itk-view').src.indexOf('data:image/svg+xml') === 0, 'pin shows svg data URI');
+key('Escape');
+check(doc.querySelectorAll('.itk-pin').length === 2, 'Esc closes svg pin');
 key('Escape');
 check(doc.querySelectorAll('.itk-pin').length === 1, 'Esc closes a pin');
 const pin = doc.querySelector('.itk-pin');

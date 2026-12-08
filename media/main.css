@@ -4,7 +4,8 @@
  * ============================================================ */
 
 /* Images in the note get a zoom-in cursor, like in Obsidian */
-img.itk-image {
+img.itk-image,
+.mermaid {
   cursor: zoom-in;
 }
 
@@ -53,6 +54,13 @@ img.itk-image {
 .itk-overlay .itk-view {
   box-shadow: 0 4px 28px rgba(0, 0, 0, 0.55);
   outline: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+/* SVG figures (mermaid diagrams) get the editor background so light and
+   dark themes both stay readable */
+.itk-view.itk-svg {
+  background: var(--vscode-editor-background, #1e1e1e);
+  padding: 8px;
 }
 
 /* ---------- toolbar ---------- */

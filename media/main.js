@@ -230,16 +230,97 @@
   /* Image scanning                                                      */
   /* ------------------------------------------------------------------ */
 
-  function scanImages() {
+  function scanFigures() {
     var out = [];
-    var imgs = document.querySelectorAll('img');
-    for (var i = 0; i < imgs.length; i++) {
-      var el = imgs[i];
+    var nodes = document.querySelectorAll('img, .mermaid');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
       if (el.closest('.itk-root')) { continue; }
-      if (!el.getAttribute('src')) { continue; }
-      out.push(el);
+      if (el.tagName === 'IMG') {
+        if (!el.getAttribute('src')) { continue; }
+        out.push({ el: el, src: el.src, kind: 'img' });
+      } else {
+        /* rendered mermaid diagram */
+        var src = svgToDataURI(el);
+        if (src) { out.push({ el: el, src: src, kind: 'svg' }); }
+      }
     }
     return out;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Mermaid (inline SVG) figures                                        */
+  /* ------------------------------------------------------------------ */
+
+  /* Cache data URIs per rendered svg so repeated scans are cheap. */
+  var svgSrcCache = new WeakMap();
+
+  /**
+   * Convert a rendered mermaid container (div.mermaid > svg) into an image
+   * data URI so it can be shown in the regular <img> based viewer.
+   */
+  function svgToDataURI(container) {
+    var svg = container.querySelector('svg');
+    if (!svg) { return null; }
+    var cached = svgSrcCache.get(svg);
+    if (cached) { return cached; }
+    try {
+      var clone = svg.cloneNode(true);
+      if (!clone.getAttribute('xmlns')) {
+        clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      }
+      if (!clone.getAttribute('xmlns:xlink')) {
+        clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+      }
+
+      /* Intrinsic size: prefer the viewBox (mermaid always sets it), then a
+         pixel width attribute, then the rendered size. Percentages and
+         max-width styles are ignored so the img has a real natural size. */
+      function num(v) {
+        return (v && /^[0-9.]+$/.test(v.trim())) ? parseFloat(v) : NaN;
+      }
+      var vb = (clone.getAttribute('viewBox') || '').trim().split(/[\s,]+/);
+      var w = num(clone.getAttribute('width'));
+      if (!isFinite(w)) { w = vb.length === 4 ? num(vb[2]) : NaN; }
+      if (!isFinite(w)) { w = svg.getBoundingClientRect().width; }
+      var h = num(clone.getAttribute('height'));
+      if (!isFinite(h)) { h = vb.length === 4 ? num(vb[3]) : NaN; }
+      if (!isFinite(h)) { h = svg.getBoundingClientRect().height; }
+      if (!isFinite(w) || w <= 0) { w = 300; }
+      if (!isFinite(h) || h <= 0) { h = 200; }
+      clone.setAttribute('width', String(Math.round(w)));
+      clone.setAttribute('height', String(Math.round(h)));
+      clone.removeAttribute('style'); /* drop mermaid's max-width sizing */
+
+      var str = new XMLSerializer().serializeToString(clone);
+      var uri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(str);
+      svgSrcCache.set(svg, uri);
+      return uri;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /**
+   * Figure the user clicked on: a note image, or a rendered mermaid
+   * diagram. Returns { el, src, kind } or null.
+   */
+  function figureFromTarget(t) {
+    if (t.closest('.itk-root')) { return null; }
+    /* let markdown-mermaid's own zoom/pan controls work untouched */
+    if (t.closest('.mermaid-zoom-controls')) { return null; }
+
+    var img = t.closest('img');
+    if (img && img.getAttribute('src')) {
+      return { el: img, src: img.src, kind: 'img' };
+    }
+
+    var mc = t.closest('.mermaid');
+    if (mc) {
+      var src = svgToDataURI(mc);
+      if (src) { return { el: mc, src: src, kind: 'svg' }; }
+    }
+    return null;
   }
 
   /* ------------------------------------------------------------------ */
@@ -313,6 +394,7 @@
   var navbar = null;       /* gallery navbar                            */
   var curState = null;
   var curSrc = null;
+  var curKind = 'img';
   var currentList = [];
   var currentIdx = -1;
   var fsMode = false;
@@ -498,6 +580,7 @@
     stage.style.transform = 'none';
     stage.style.filter = 'none';
     stage.src = curSrc;
+    stage.classList.toggle('itk-svg', curKind === 'svg');
     var invertBtn = document.getElementById('itk-invert-btn');
     if (invertBtn) { invertBtn.classList.toggle('itk-active', curState && curState.invert); }
     var apply = function () {
@@ -518,6 +601,7 @@
     if (i >= currentList.length) { i = 0; }
     currentIdx = i;
     curSrc = currentList[i].src;
+    curKind = currentList[i].kind;
     curState = stateFor(curSrc);
     showStage();
   }
@@ -530,14 +614,16 @@
     var show = config.navbarEnabled && !fsMode && !overlayFromPin && currentList.length > 1;
     navbar.style.display = show ? 'flex' : 'none';
     if (!show) { return; }
-    currentList.forEach(function (img, i) {
+    currentList.forEach(function (fig, i) {
       var b = document.createElement('button');
       b.className = 'itk-thumb' + (i === currentIdx ? ' itk-active' : '');
       var t = document.createElement('img');
-      t.src = img.src;
+      t.src = fig.src;
       t.draggable = false;
       b.appendChild(t);
-      b.title = img.alt ? (img.alt + ' — ' + basename(img.src)) : basename(img.src);
+      b.title = fig.kind === 'svg'
+        ? 'Mermaid diagram'
+        : (fig.el.alt ? (fig.el.alt + ' — ' + basename(fig.src)) : basename(fig.src));
       b.addEventListener('click', function (e) {
         e.stopPropagation();
         switchImage(i);
@@ -578,19 +664,27 @@
     updateNavbar();
   }
 
-  function openViewer(imgEl) {
+  function openViewer(fig) {
     overlayFromPin = null;
     fsMode = false;
-    currentList = scanImages();
-    currentIdx = currentList.indexOf(imgEl);
+    currentList = scanFigures();
+    currentIdx = findFigureIndex(currentList, fig);
     if (currentIdx < 0) {
-      currentList.push(imgEl);
+      currentList.push(fig);
       currentIdx = currentList.length - 1;
     }
-    curSrc = imgEl.src;
+    curSrc = fig.src;
+    curKind = fig.kind;
     curState = stateFor(curSrc);
     buildOverlay();
     showStage();
+  }
+
+  function findFigureIndex(list, fig) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].el === fig.el || list[i].src === fig.src) { return i; }
+    }
+    return -1;
   }
 
   function openFullscreenPin(pin) {
@@ -679,7 +773,7 @@
     pin.remove();
   }
 
-  function openPin(imgEl) {
+  function openPin(fig) {
     if (pins.length >= config.maxPinned) {
       toast('Pin limit reached (' + config.maxPinned + ' images)');
       return null;
@@ -687,9 +781,9 @@
 
     var pin = div('itk-pin');
     var im = document.createElement('img');
-    im.className = 'itk-view';
+    im.className = 'itk-view' + (fig.kind === 'svg' ? ' itk-svg' : '');
     im.draggable = false;
-    im.src = imgEl.src;
+    im.src = fig.src;
     pin.appendChild(im);
 
     /* small hover toolbar (menu / close) */
@@ -706,7 +800,7 @@
     pin.appendChild(bar);
 
     pin._img = im;
-    pin._state = stateFor(imgEl.src);
+    pin._state = stateFor(fig.src);
 
     root().appendChild(pin);
     pins.push(pin);
@@ -841,21 +935,20 @@
     }
   }, true);
 
-  /* Intercept clicks on images in the note (capture, so the preview's own
-     link handling does not fire). */
+  /* Intercept clicks on images / mermaid diagrams in the note (capture, so
+     the preview's own link handling does not fire). */
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented) { return; }
     var t = e.target;
     if (!t || !t.closest) { return; }
-    if (t.closest('.itk-root')) { return; }
-    var img = t.closest('img');
-    if (!img || !img.getAttribute('src')) { return; }
+    var fig = figureFromTarget(t);
+    if (!fig) { return; }
     e.preventDefault();
     e.stopPropagation();
     if (config.pinImage) {
-      openPin(img);
+      openPin(fig);
     } else {
-      openViewer(img);
+      openViewer(fig);
     }
   }, true);
 
@@ -926,7 +1019,7 @@
     if (overlay) {
       /* content changed while the viewer is open: refresh the gallery */
       var src = curSrc;
-      currentList = scanImages();
+      currentList = scanFigures();
       currentIdx = -1;
       for (var i = 0; i < currentList.length; i++) {
         if (currentList[i].src === src) { currentIdx = i; break; }

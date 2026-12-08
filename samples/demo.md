@@ -1,6 +1,8 @@
 # Image Toolkit — Demo
 
-Open this file's preview (`Ctrl+Shift+V`) and **click any image** to pop it up.
+Open this file's preview (`Ctrl+Shift+V`) and **click any image or mermaid diagram** to pop it up.
+
+> Mermaid diagrams (rendered by the *Markdown Preview Mermaid Support* extension) are supported: click the diagram itself. The diagram's own zoom buttons (top-right) keep working normally.
 
 - **Mouse wheel**: zoom (anchored at the cursor)
 - **Drag**: move the image
@@ -23,6 +25,24 @@ Toolbar / menu: zoom, 1:1, fit, full screen, rotate left/right, flip horizontal/
 ![blue gradient](img/blue.png)
 
 ![tall image](img/tall.png)
+
+## Mermaid diagrams
+
+Click the rendered diagram to pop it up:
+
+```mermaid
+flowchart LR
+    A[Note] --> B{Has images?}
+    B -- yes --> C[Click image 🖼️]
+    C --> D[Zoom / rotate / flip / pin]
+    B -- no --> E[Add some]
+```
+
+```mermaid
+pie title Images in this note
+    "PNG files" : 4
+    "Mermaid diagrams" : 2
+```
 
 ## Image inside a link
 
