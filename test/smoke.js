@@ -75,6 +75,20 @@ check(doc.querySelectorAll('.itk-thumb').length === 3, 'gallery navbar has 3 thu
 const toolbarEl = overlay.querySelector('.itk-toolbar');
 check(toolbarEl.style.bottom !== '' && !isNaN(parseInt(toolbarEl.style.bottom, 10)), 'toolbar raised above navbar: bottom=' + toolbarEl.style.bottom);
 
+/* collapsible navbar */
+const navEl = overlay.querySelector('.itk-navbar');
+const navToggle = navEl.querySelector('.itk-navbar-toggle');
+check(!!navToggle, 'navbar has collapse toggle');
+check(navEl.querySelectorAll('.itk-thumb').length === 3, 'thumbs inside strip');
+click(navToggle);
+check(navEl.classList.contains('itk-collapsed'), 'toggle collapses navbar');
+check(toolbarEl.style.bottom !== '' && !isNaN(parseInt(toolbarEl.style.bottom, 10)), 'toolbar repositioned after collapse: bottom=' + toolbarEl.style.bottom);
+key('g');
+check(!navEl.classList.contains('itk-collapsed'), 'g key expands navbar');
+key('G');
+check(navEl.classList.contains('itk-collapsed'), 'G key collapses navbar');
+key('g');
+
 /* wheel zoom changes the transform */
 const before = stage.style.transform;
 overlay.dispatchEvent(new win.WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: -120, clientX: 100, clientY: 100 }));

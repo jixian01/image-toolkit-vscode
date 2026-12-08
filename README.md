@@ -17,7 +17,7 @@ Click any image (or **mermaid diagram**) in the preview and it pops up — then 
 - **Invert colors**
 - **Copy** the image to the clipboard
 - **Full screen** preview
-- **Gallery navbar**: thumbnails of all images *and mermaid diagrams* in the current note at the bottom — click to switch (` ,` / `.` or PageUp/PageDown)
+- **Gallery navbar**: collapsible thumbnail strip showing all images *and mermaid diagrams* in the current note — click to switch (` ,` / `.` or PageUp/PageDown), collapse with the chevron or `G`
 - Close with **Esc** or by clicking outside the image
 
 ### Pin mode (`image-toolkit.pinImage: true`)
@@ -37,6 +37,7 @@ Click any image (or **mermaid diagram**) in the preview and it pops up — then 
 | `0` | fit view |
 | `,` / `.` or PageUp/PageDown | previous / next image |
 | `F` | toggle full screen |
+| `G` | collapse / expand the gallery navbar |
 | `R` / `r` | rotate left / right |
 | `I` | invert colors |
 | `C` | copy image |

@@ -70,6 +70,7 @@
     copy: svg('<rect x="5.5" y="5.5" width="8" height="8" rx="1"/><path d="M3 10.5V3.5a1 1 0 0 1 1-1h7"/>'),
     reload: svg('<path d="M13.5 8A5.5 5.5 0 1 1 11.6 3.9"/><path d="M11.5 1.2v2.9h2.9"/>'),
     close: svg('<path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/>'),
+    chevronDown: svg('<path d="M3 6l5 5 5-5"/>'),
     menu: '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3.5" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="12.5" r="1.3"/></svg>'
   };
 
@@ -393,6 +394,7 @@
   var stage = null;        /* the popup <img>                           */
   var toolbar = null;      /* toolbar (raised above navbar by JS)       */
   var navbar = null;       /* gallery navbar                            */
+  var navbarCollapsed = false; /* collapse state, per preview session    */
   var curState = null;
   var curSrc = null;
   var curKind = 'img';
@@ -615,11 +617,26 @@
     navbar.style.setProperty('--itk-navbar-border', config.navbarBorder);
     var show = config.navbarEnabled && !fsMode && !overlayFromPin && currentList.length > 1;
     navbar.style.display = show ? 'flex' : 'none';
-    /* keep the toolbar clear of the navbar */
-    if (toolbar) {
-      toolbar.style.bottom = show ? (10 + navbar.offsetHeight + 8) + 'px' : '16px';
+    if (!show) {
+      positionToolbar(false);
+      return;
     }
-    if (!show) { return; }
+
+    /* collapse / expand toggle (chevron) */
+    var toggle = document.createElement('button');
+    toggle.className = 'itk-navbar-toggle';
+    toggle.title = navbarCollapsed ? 'Show image gallery (G)' : 'Hide image gallery (G)';
+    toggle.setAttribute('aria-label', toggle.title);
+    toggle.innerHTML = ICONS.chevronDown;
+    toggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      navbarCollapsed = !navbarCollapsed;
+      applyNavbarCollapsed();
+    });
+    navbar.appendChild(toggle);
+
+    /* thumbnail strip (scrolls independently, toggle stays fixed) */
+    var strip = div('itk-navbar-thumbs');
     currentList.forEach(function (fig, i) {
       var b = document.createElement('button');
       b.className = 'itk-thumb' + (i === currentIdx ? ' itk-active' : '');
@@ -634,8 +651,25 @@
         e.stopPropagation();
         switchImage(i);
       });
-      navbar.appendChild(b);
+      strip.appendChild(b);
+      if (i === currentIdx) {
+        try { b.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (err) { /* jsdom */ }
+      }
     });
+    navbar.appendChild(strip);
+    applyNavbarCollapsed();
+  }
+
+  function applyNavbarCollapsed() {
+    if (!navbar) { return; }
+    navbar.classList.toggle('itk-collapsed', navbarCollapsed);
+    /* reposition the toolbar so it always clears the navbar, in either state */
+    positionToolbar(navbar.style.display !== 'none');
+  }
+
+  function positionToolbar(navbarShown) {
+    if (!toolbar || !navbar) { return; }
+    toolbar.style.bottom = navbarShown ? (10 + navbar.offsetHeight + 8) + 'px' : '16px';
   }
 
   function showChrome() {
@@ -1012,6 +1046,7 @@
     if (k === '-' || k === '_') { overlayZoomCenter(0.8); e.preventDefault(); return; }
     if (k === '0') { overlayFit(); e.preventDefault(); return; }
     if (k === 'f' || k === 'F') { setFs(!fsMode); e.preventDefault(); return; }
+    if (k === 'g' || k === 'G') { navbarCollapsed = !navbarCollapsed; applyNavbarCollapsed(); e.preventDefault(); return; }
     if (k === 'r') { overlayRotate(90); e.preventDefault(); return; }
     if (k === 'R') { overlayRotate(-90); e.preventDefault(); return; }
     if (k === 'i' || k === 'I') { overlayInvert(); e.preventDefault(); return; }

@@ -115,26 +115,66 @@ img.itk-image,
   letter-spacing: 0.02em;
 }
 
-/* ---------- gallery navbar ---------- */
+/* ---------- gallery navbar (collapsible) ---------- */
 .itk-navbar {
   position: absolute;
   bottom: 10px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
+  align-items: center;
   gap: 6px;
   padding: 6px;
   border-radius: 6px;
   max-width: calc(100% - 32px);
-  overflow-x: auto;
   background: var(--itk-navbar-bg, rgba(24, 24, 28, 0.78));
 }
-.itk-navbar::-webkit-scrollbar {
+
+/* the thumbnail strip scrolls; the toggle chevron stays fixed */
+.itk-navbar-thumbs {
+  display: flex;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+}
+.itk-navbar-thumbs::-webkit-scrollbar {
   height: 4px;
 }
-.itk-navbar::-webkit-scrollbar-thumb {
+.itk-navbar-thumbs::-webkit-scrollbar-thumb {
   background: rgba(128, 128, 128, 0.4);
   border-radius: 2px;
+}
+
+.itk-navbar-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--vscode-editorWidget-foreground, #cccccc);
+  cursor: pointer;
+}
+.itk-navbar-toggle:hover {
+  background: rgba(128, 128, 128, 0.35);
+}
+.itk-navbar-toggle svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+  transition: transform 0.15s ease;
+}
+/* chevron points down when expanded, rotates up when collapsed */
+.itk-navbar.itk-collapsed .itk-navbar-toggle svg {
+  transform: rotate(180deg);
+}
+.itk-navbar.itk-collapsed .itk-navbar-thumbs {
+  display: none;
 }
 
 .itk-thumb {
