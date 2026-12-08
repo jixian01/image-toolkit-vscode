@@ -1,6 +1,6 @@
-# Image Toolkit for VS Code Markdown Preview
+# Image Toolkit for VS Code Markdown Preview and standalone image files
 
-An **[Obsidian Image Toolkit](https://github.com/obsidian-community/obsidian-image-toolkit)-style** image viewer for VS Code.
+image viewer for VS Code.
 
 ![Image Toolkit viewer](docs/screenshot.png)
 
