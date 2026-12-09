@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.3
+
+- README: simplified the acknowledgment section.
+
 ## 0.4.2
 
 - README: added acknowledgments (inspired by Obsidian Image Toolkit).

@@ -88,9 +88,8 @@ Settings changes are applied to open previews automatically.
 
 ## Acknowledgments
 
-Inspired by **[Obsidian Image Toolkit](https://github.com/obsidian-community/obsidian-image-toolkit)** for Obsidian — the Obsidian plugin this extension is modeled after (originally created by [sissilab](https://github.com/sissilab/obsidian-image-toolkit), now maintained under the [obsidian-community](https://github.com/obsidian-community) organization). Thank you for the great ideas: the popup image viewer, pin mode, and the gallery navbar.
+Inspired by **[Obsidian Image Toolkit](https://github.com/obsidian-community/obsidian-image-toolkit)** for Obsidian Thank you for the great ideas: the popup image viewer, pin mode, and the gallery navbar.
 
-This is an independent VS Code port of those ideas and is **not affiliated with** Obsidian or the original project.
 
 ## License
 
