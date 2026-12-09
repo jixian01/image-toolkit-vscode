@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.4
+
+- README: neutral wording in the limitations section.
+
 ## 0.4.3
 
 - README: simplified the acknowledgment section.

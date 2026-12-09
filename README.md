@@ -84,7 +84,7 @@ Settings changes are applied to open previews automatically.
 
 - Works only in the **built-in Markdown preview** (and other previews that consume the same contribution points), not in custom webviews such as Markdown Preview Enhanced.
 - *Copy image* uses the async clipboard API on a canvas; it may fail for some remote/CSP-restricted images (you'll get a toast). Mermaid diagrams are copied as rasterized PNG.
-- Pin mode floats images within the preview pane only (the preview is a separate pane, so you can edit the note side by side — which is even better than Obsidian's pin mode).
+- Pin mode floats images within the preview pane only (the preview is a separate pane, so you can edit the note side by side).
 
 ## Acknowledgments
 
