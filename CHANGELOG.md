@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2
+
+- README: added acknowledgments (inspired by Obsidian Image Toolkit).
+
 ## 0.4.1
 
 - README refresh: removed development-only sections from the marketplace page.

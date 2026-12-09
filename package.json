@@ -2,7 +2,7 @@
   "name": "image-toolkit-vscode",
   "displayName": "Image Toolkit for Markdown Preview and standalone image files",
   "description": "image viewer for VS Code's built-in Markdown preview. Click an image to pop it up, then zoom, move, rotate, flip, invert, copy, or pin it.",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "publisher": "bytesoft-ai",
   "license": "MIT",
   "icon": "icon.png",

@@ -86,6 +86,12 @@ Settings changes are applied to open previews automatically.
 - *Copy image* uses the async clipboard API on a canvas; it may fail for some remote/CSP-restricted images (you'll get a toast). Mermaid diagrams are copied as rasterized PNG.
 - Pin mode floats images within the preview pane only (the preview is a separate pane, so you can edit the note side by side — which is even better than Obsidian's pin mode).
 
+## Acknowledgments
+
+Inspired by **[Obsidian Image Toolkit](https://github.com/obsidian-community/obsidian-image-toolkit)** for Obsidian — the Obsidian plugin this extension is modeled after (originally created by [sissilab](https://github.com/sissilab/obsidian-image-toolkit), now maintained under the [obsidian-community](https://github.com/obsidian-community) organization). Thank you for the great ideas: the popup image viewer, pin mode, and the gallery navbar.
+
+This is an independent VS Code port of those ideas and is **not affiliated with** Obsidian or the original project.
+
 ## License
 
 MIT
