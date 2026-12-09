@@ -77,21 +77,8 @@ Settings changes are applied to open previews automatically.
 - Standalone image files are handled by a **custom editor** (`image-toolkit.imageViewer`) whose webview page reuses the exact same viewer script — the page sets `data-itk-standalone="1"` on `<body>`, which auto-opens the viewer and turns close-behaviors into view resets.
 - When settings change, the extension triggers `markdown.preview.refresh` so the preview re-renders with the new injected config.
 
-## Try it locally
 
-1. Open this folder in VS Code
-2. Press `F5` (Extension Development Host)
-3. Open `samples/demo.md` and press `Ctrl+Shift+V` to open the preview
-4. Click an image — or double-click `samples/img/*.png` in the Explorer
 
-### Package
-
-```bash
-npm i -g @vscode/vsce
-vsce package
-```
-
-See [PUBLISHING.md](PUBLISHING.md) for publishing to the VS Code Marketplace.
 
 ## Notes / limitations
 

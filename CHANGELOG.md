@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- README refresh: removed development-only sections from the marketplace page.
+
 ## 0.4.0
 
 Standalone image file viewer + marketplace-ready release.
